@@ -1,5 +1,4 @@
 from pathlib import Path
-from unittest import case
 from src.schema import Grafo
 
 
@@ -44,7 +43,6 @@ def load_graph_from_file(file_path: Path) -> Grafo:
         match context:
             case "Comment":
                 if line.startswith("Name"):
-                    name = line.split()[1:]
                     name = " ".join(line.split()[1:])
 
                 elif line.startswith("Remark"):
