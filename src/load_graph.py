@@ -1,8 +1,8 @@
 from pathlib import Path
-from src.schema import Grafo
+from src.graph import Graph
 
 
-def load_graph_from_file(file_path: Path) -> Grafo:
+def load_graph_from_file(file_path: Path) -> Graph:
     """
     El formato que se espera para el archivo es Formato STP - TreeFam
     Para más información sobre el formato, vea data/README.md
@@ -72,7 +72,7 @@ def load_graph_from_file(file_path: Path) -> Grafo:
                 if line.startswith("MD"):
                     maximum_degrees.append(int(line.split()[1]))
 
-    return Grafo(
+    return Graph(
         name=name,
         description=description,
         n_nodes=n_nodes,

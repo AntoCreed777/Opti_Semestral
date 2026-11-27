@@ -1,8 +1,8 @@
-from src.schema import Grafo
+from src.graph import Graph
 from collections import Counter
 
 
-def calculate_statistics(graph: Grafo) -> dict:
+def calculate_statistics(graph: Graph) -> dict:
     return {
         "general": __statistics_general(graph),
         "degree": __statistics_degree(graph),
@@ -10,14 +10,14 @@ def calculate_statistics(graph: Grafo) -> dict:
         "maximum_degrees": __statistics_maximum_degrees(graph),
     }
 
-def __statistics_general(graph: Grafo) -> dict:
+def __statistics_general(graph: Graph) -> dict:
     density = graph.n_edges / (graph.n_nodes * (graph.n_nodes - 1) / 2) if graph.n_nodes > 1 else 0
     return {
         "density": density,
     }
 
 
-def __statistics_degree(graph: Grafo) -> dict:
+def __statistics_degree(graph: Graph) -> dict:
     degree_count = {node: 0 for node in range(1, graph.n_nodes + 1)}
 
     for u, v, w in graph.edges:
@@ -40,14 +40,14 @@ def __statistics_degree(graph: Grafo) -> dict:
     }
 
 
-def __statistics_terminal_nodes(graph: Grafo) -> dict:
+def __statistics_terminal_nodes(graph: Graph) -> dict:
     percentage_terminal_nodes = (graph.n_terminals / graph.n_nodes) * 100 if graph.n_nodes > 0 else 0
     return {
         "percentage_terminal_nodes": percentage_terminal_nodes,
     }
 
 
-def __statistics_maximum_degrees(graph: Grafo) -> dict:
+def __statistics_maximum_degrees(graph: Graph) -> dict:
     return {
         "maximum_degrees_distribution": dict(
             Counter(graph.maximum_degrees)

@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 
 @dataclass
-class Grafo:
+class Graph:
     name: str
     description: str
 
