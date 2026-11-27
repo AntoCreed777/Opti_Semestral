@@ -1,6 +1,7 @@
-from src.graph import Graph
-from collections import Counter
 import statistics
+from collections import Counter
+
+from src.graph import Graph
 
 
 def calculate_statistics(graph: Graph) -> dict:

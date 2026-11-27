@@ -1,7 +1,8 @@
-from src.load_graph import load_graph_from_file
-from src.const import GRAPHS
-from src.statistics import calculate_statistics, calculate_statistics_group_graphs
 import pprint
+
+from src.const import GRAPHS
+from src.load_graph import load_graph_from_file
+from src.statistics import calculate_statistics, calculate_statistics_group_graphs
 
 
 def main():
@@ -19,7 +20,7 @@ def main():
         print(f"Number of edges: {graph.n_edges}")
         print(f"Number of terminal nodes: {graph.n_terminals}")
         print(f"Density: {graph.density:.2f}")
-        print(f"Statistics (pretty):")
+        print("Statistics (pretty):")
         statistics = calculate_statistics(graph)
         pprint.pprint(statistics, sort_dicts=False)
         print("\n", "-" * 40, "\n", sep="")
