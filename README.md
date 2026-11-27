@@ -1,7 +1,7 @@
 # Opti Semestral
 
 Modelo de Steiner con flujo multicommodity y cotas de grado.
-La integración Gurobi permite construir y resolver la formulación de
+Las integraciones Gurobi y CPLEX permiten construir y resolver la formulación de
 [Modelo_Matematico.md](docs/Modelo_Matematico.md).
 
 ## Instalación
@@ -10,10 +10,18 @@ Requiere Python 3.14 o superior y uv. Desde la raíz del repositorio:
 
     uv sync --extra gurobi
 
-Gurobi es opcional: cargar grafos o configuración no requiere este extra.
+Para CPLEX, que utiliza DOcplex y el motor local:
+
+    uv sync --extra cplex
+
+Para instalar ambos:
+
+    uv sync --extra gurobi --extra cplex
+
+Los solvers son opcionales: cargar grafos o configuración no requiere sus extras.
 Resolver requiere una licencia válida para el tamaño del modelo.
 
-## Resolver una instancia STP existente
+## Resolver una instancia STP existente con Gurobi
 
 Ejecutar desde la raíz del repositorio, reemplazando la ruta del archivo:
 
@@ -37,7 +45,7 @@ Los errores recuperables devuelven status="error", con mensaje y traceback
 en el log cuando se puede escribir. Una interrupción explícita del usuario
 se propaga.
 
-## Resultados
+## Resultados de Gurobi
 
 SolveResult conserva estado normalizado y código original, objetivo, mejor
 cota, gap relativo, aristas, tiempos y ruta del log. mip_gap_percent convierte
@@ -56,7 +64,7 @@ archivo tras escribirlo completo. Si se reutiliza la misma ruta, se actualiza
 su contenido; para conservar varias ejecuciones se deben usar rutas distintas.
 Los errores de guardado se propagan y el resultado sigue disponible en memoria.
 
-## Agregar restricciones a una resolución
+## Agregar restricciones a una resolución de Gurobi
 
 La función customize se ejecuta después de construir la base y antes de
 optimizar. Recibe un GurobiContext con model, x, f, data y log_file.
@@ -82,11 +90,35 @@ solve_model, usados con with; ambos admiten customize. build_model construye
 sin resolver y solve_model también optimiza. Estas interfaces propagan sus
 errores y liberan los recursos al salir del bloque.
 
-CPLEX todavía no está implementado.
+## Construir y resolver con CPLEX
+
+Utiliza el mismo TOML: aplica tiempo límite, gap relativo, hilos, semilla,
+raíz y directorio de logs. Ejemplo con una instancia STP existente:
+
+    from pathlib import Path
+    from src.config import load_config
+    from src.load_graph import load_graph_from_file
+    from src.solvers.cplex import solve_model
+
+    config = load_config(Path("configs/default.toml"))
+    graph = load_graph_from_file(Path("data/mi_instancia.stp"))
+    with solve_model(graph, config) as model:
+        print("Estado CPLEX:", model.solve_details.status)
+        if model.solution is not None:
+            print("Objetivo:", model.solution.objective_value)
+
+build_model(graph, config) construye sin resolver. Ambas funciones entregan
+un modelo DOcplex únicamente dentro del bloque with y liberan sus recursos
+al salir, incluso ante excepciones. Cada llamada crea un log independiente.
+Los errores de instalación, licencia o resolución se propagan al llamador.
+
+La adaptación CPLEX a SolveResult y su API de extensiones quedan para
+un próximo conjunto. La formulación base conserva costos negativos y permite
+que varios commodities compartan una arista seleccionada.
 
 ## Verificación local
 
-    uv run --extra gurobi python -m unittest discover -s tests -v
+    uv run --extra gurobi --extra cplex python -m unittest discover -s tests -v
 
-Las pruebas usan datos mínimos internos. Las de Gurobi se omiten si su SDK
-no está instalado; los errores de licencia hacen fallar esas pruebas.
+Las pruebas usan datos mínimos internos. Las de cada solver se omiten si su
+extra no está instalado; los errores de licencia hacen fallar esas pruebas.

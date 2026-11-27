@@ -5,6 +5,7 @@ requires-python = ">=3.14"
 
 [project.optional-dependencies]
 gurobi = ["gurobipy>=13.0.1"]
+cplex = ["cplex>=22.2.0.1", "docplex>=2.32.264"]
 
 [dependency-groups]
 dev = [
