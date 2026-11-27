@@ -15,6 +15,7 @@ def main():
         print(f"Number of nodes: {graph.n_nodes}")
         print(f"Number of edges: {graph.n_edges}")
         print(f"Number of terminal nodes: {graph.n_terminals}")
+        print(f"Density: {graph.density:.2f}")
         print(f"Statistics (pretty):")
         pprint.pprint(calculate_statistics(graph), sort_dicts=False)
         print("\n","-" * 40,"\n", sep="")

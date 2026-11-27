@@ -89,3 +89,19 @@ class Graph:
                 raise ValueError(
                     f"maximum_degrees cannot exceed n_nodes - 1. degree: {degree}, n_nodes: {self.n_nodes}"
                 )
+
+
+    @property
+    def density(self) -> float:
+        return self.n_edges / (self.n_nodes * (self.n_nodes - 1) / 2) if self.n_nodes > 1 else 0
+
+
+    @property
+    def degrees(self) -> list[int]:
+        degree_count = [0] * self.n_nodes
+
+        for u, v, _ in self.edges:
+            degree_count[u - 1] += 1
+            degree_count[v - 1] += 1
+
+        return degree_count
