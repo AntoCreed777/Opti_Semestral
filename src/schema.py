@@ -6,8 +6,9 @@ class Grafo:
     name: str
     description: str
 
-    n_nodes: int
+    n_nodes: int    # Index 1
     n_edges: int
+    n_terminals: int
 
     edges: list[
         tuple[int, int, int]    # (node1, node2, weight)
@@ -29,12 +30,20 @@ class Grafo:
         if self.n_edges < 0:
             raise ValueError("n_edges must be non-negative")
 
+        if self.n_terminals < 0:
+            raise ValueError("n_terminals must be non-negative")
+
         if len(self.edges) != self.n_edges:
             raise ValueError("edges length must equal n_edges")
 
         if len(self.maximum_degrees) != self.n_nodes:
             raise ValueError(
                 "maximum_degrees length must equal n_nodes"
+            )
+
+        if len(self.terminal_nodes) != self.n_terminals:
+            raise ValueError(
+                "terminal_nodes length must equal n_terminals"
             )
 
     def _validate_edges(self):
@@ -44,10 +53,10 @@ class Grafo:
 
             u, v, weight = edge
 
-            if not (0 <= u < self.n_nodes):
+            if not (0 < u <= self.n_nodes):
                 raise ValueError(f"Invalid node index: {u}")
 
-            if not (0 <= v < self.n_nodes):
+            if not (0 < v <= self.n_nodes):
                 raise ValueError(f"Invalid node index: {v}")
 
             if u == v:
@@ -55,10 +64,14 @@ class Grafo:
 
     def _validate_terminal_nodes(self):
         if len(set(self.terminal_nodes)) != len(self.terminal_nodes):
+            print(len(set(self.terminal_nodes)), len(self.terminal_nodes))
+            #print(f"Terminal nodes: {self.terminal_nodes}")
+            #print(f"Unique terminal nodes: {set(self.terminal_nodes)}")
+            print(f"Diference: {[node for node in self.terminal_nodes if self.terminal_nodes.count(node) > 1]}")
             raise ValueError("terminal_nodes cannot contain duplicates")
 
         for node in self.terminal_nodes:
-            if not 0 <= node < self.n_nodes:
+            if not 0 < node <= self.n_nodes:
                 raise ValueError(f"Invalid terminal node index: {node}")
 
     def _validate_maximum_degrees(self):
