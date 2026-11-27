@@ -46,13 +46,11 @@ class Grafo:
                 "terminal_nodes length must equal n_terminals"
             )
 
+
     def _validate_edges(self):
-        for edge in self.edges:
-            if len(edge) != 3:
-                raise ValueError("Each edge must contain 3 elements")
+        seen = set()
 
-            u, v, weight = edge
-
+        for u, v, weight in self.edges:
             if not (0 < u <= self.n_nodes):
                 raise ValueError(f"Invalid node index: {u}")
 
@@ -61,6 +59,14 @@ class Grafo:
 
             if u == v:
                 raise ValueError("Self-loops are not allowed")
+
+            edge = (min(u, v), max(u, v))
+
+            if edge in seen:
+                raise ValueError(f"Duplicate edge: {edge}")
+
+            seen.add(edge)
+
 
     def _validate_terminal_nodes(self):
         if len(set(self.terminal_nodes)) != len(self.terminal_nodes):
