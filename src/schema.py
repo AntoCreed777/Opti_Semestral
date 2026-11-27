@@ -1,4 +1,4 @@
-from attr import dataclass
+from dataclasses import dataclass
 
 
 @dataclass
@@ -14,3 +14,59 @@ class Grafo:
     ]
     terminal_nodes: list[int]
     maximum_degrees: list[int]
+
+
+    def __post_init__(self):
+        self._validate_dimensions()
+        self._validate_edges()
+        self._validate_terminal_nodes()
+        self._validate_maximum_degrees()
+
+    def _validate_dimensions(self):
+        if self.n_nodes <= 0:
+            raise ValueError("n_nodes must be greater than 0")
+
+        if self.n_edges < 0:
+            raise ValueError("n_edges must be non-negative")
+
+        if len(self.edges) != self.n_edges:
+            raise ValueError("edges length must equal n_edges")
+
+        if len(self.maximum_degrees) != self.n_nodes:
+            raise ValueError(
+                "maximum_degrees length must equal n_nodes"
+            )
+
+    def _validate_edges(self):
+        for edge in self.edges:
+            if len(edge) != 3:
+                raise ValueError("Each edge must contain 3 elements")
+
+            u, v, weight = edge
+
+            if not (0 <= u < self.n_nodes):
+                raise ValueError(f"Invalid node index: {u}")
+
+            if not (0 <= v < self.n_nodes):
+                raise ValueError(f"Invalid node index: {v}")
+
+            if u == v:
+                raise ValueError("Self-loops are not allowed")
+
+    def _validate_terminal_nodes(self):
+        if len(set(self.terminal_nodes)) != len(self.terminal_nodes):
+            raise ValueError("terminal_nodes cannot contain duplicates")
+
+        for node in self.terminal_nodes:
+            if not 0 <= node < self.n_nodes:
+                raise ValueError(f"Invalid terminal node index: {node}")
+
+    def _validate_maximum_degrees(self):
+        for degree in self.maximum_degrees:
+            if degree < 0:
+                raise ValueError(f"maximum_degrees must be non-negative. degree: {degree}")
+
+            if degree > self.n_nodes - 1:
+                raise ValueError(
+                    f"maximum_degrees cannot exceed n_nodes - 1. degree: {degree}, n_nodes: {self.n_nodes}"
+                )
