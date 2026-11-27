@@ -20,23 +20,69 @@ Ejecutar desde la raíz del repositorio, reemplazando la ruta del archivo:
     from pathlib import Path
     from src.config import load_config
     from src.load_graph import load_graph_from_file
-    from src.solvers.gurobi import solve_model
+    from src.solvers.gurobi import solve
 
     config = load_config(Path("configs/default.toml"))
     graph = load_graph_from_file(Path("data/mi_instancia.stp"))
-    with solve_model(graph, config) as model:
-        print("Estado Gurobi:", model.Status)
-        if model.SolCount > 0:
-            print("Objetivo:", model.ObjVal)
+    result = solve(graph, config)
+    print("Estado:", result.status)
+    if result.has_solution:
+        print("Objetivo:", result.objective)
+        print("Aristas:", result.selected_edges)
+    result.save_json(Path("results/solucion.json"))
 
-build_model(graph, config) ofrece el mismo uso con with y construye sin resolver.
-Ambas funciones entregan el modelo nativo únicamente dentro del bloque;
-al salir liberan el modelo y su entorno, incluso ante excepciones.
+solve devuelve un SolveResult después de cerrar el modelo y su entorno.
 Cada llamada escribe un log independiente en el directorio del TOML.
-Los errores de instalación, licencia o resolución se propagan al llamador.
+Los errores recuperables devuelven status="error", con mensaje y traceback
+en el log cuando se puede escribir. Una interrupción explícita del usuario
+se propaga.
 
-La extracción y exportación de resultados y la API de extensiones quedan
-para el siguiente conjunto de cambios. CPLEX todavía no está implementado.
+## Resultados
+
+SolveResult conserva estado normalizado y código original, objetivo, mejor
+cota, gap relativo, aristas, tiempos y ruta del log. mip_gap_percent convierte
+el gap a porcentaje. Los valores ausentes o no finitos quedan en None;
+sin incumbent no se consultan los valores de las variables.
+Una selección vacía es distinta de no tener solución.
+
+Los estados principales son optimal, infeasible, infeasible_or_unbounded,
+unbounded, time_limit e interrupted. Otras terminaciones se identifican como
+stopped y conservan su código original en native_status.
+build_time_seconds incluye preparación y restricciones adicionales;
+solve_time_seconds corresponde al Runtime informado por Gurobi.
+
+save_json crea un temporal en el directorio de destino y solo reemplaza el
+archivo tras escribirlo completo. Si se reutiliza la misma ruta, se actualiza
+su contenido; para conservar varias ejecuciones se deben usar rutas distintas.
+Los errores de guardado se propagan y el resultado sigue disponible en memoria.
+
+## Agregar restricciones a una resolución
+
+La función customize se ejecuta después de construir la base y antes de
+optimizar. Recibe un GurobiContext con model, x, f, data y log_file.
+Ejemplo para prohibir la arista entre los nodos 1 y 2, si existe en la entrada:
+
+    from src.model_data import canonical_edge
+    from src.solvers.gurobi import GurobiContext, solve
+
+    def forbid_edge(context: GurobiContext) -> None:
+        edge = canonical_edge(1, 2)
+        context.model.addConstr(context.x[edge] == 0, name="forbidden_edge")
+
+    result = solve(graph, config, customize=forbid_edge)
+
+x usa aristas canónicas (menor nodo, mayor nodo); f usa
+(origen, destino, terminal destino). Las expresiones usan la API de Gurobi.
+Cada llamada crea un modelo independiente: las modificaciones no se conservan
+en la siguiente resolución. Los objetos nativos del contexto dejan de ser
+válidos al cerrar el modelo.
+
+Para acceder directamente al modelo nativo se mantienen build_model y
+solve_model, usados con with; ambos admiten customize. build_model construye
+sin resolver y solve_model también optimiza. Estas interfaces propagan sus
+errores y liberan los recursos al salir del bloque.
+
+CPLEX todavía no está implementado.
 
 ## Verificación local
 
