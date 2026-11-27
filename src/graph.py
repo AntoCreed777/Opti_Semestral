@@ -6,16 +6,15 @@ class Graph:
     name: str
     description: str
 
-    n_nodes: int    # Index 1
+    n_nodes: int  # Index 1
     n_edges: int
     n_terminals: int
 
     edges: list[
-        tuple[int, int, int]    # (node1, node2, weight)
+        tuple[int, int, int]  # (node1, node2, weight)
     ]
     terminal_nodes: list[int]
     maximum_degrees: list[int]
-
 
     def __post_init__(self):
         self._validate_dimensions()
@@ -37,15 +36,10 @@ class Graph:
             raise ValueError("edges length must equal n_edges")
 
         if len(self.maximum_degrees) != self.n_nodes:
-            raise ValueError(
-                "maximum_degrees length must equal n_nodes"
-            )
+            raise ValueError("maximum_degrees length must equal n_nodes")
 
         if len(self.terminal_nodes) != self.n_terminals:
-            raise ValueError(
-                "terminal_nodes length must equal n_terminals"
-            )
-
+            raise ValueError("terminal_nodes length must equal n_terminals")
 
     def _validate_edges(self):
         seen = set()
@@ -67,13 +61,14 @@ class Graph:
 
             seen.add(edge)
 
-
     def _validate_terminal_nodes(self):
         if len(set(self.terminal_nodes)) != len(self.terminal_nodes):
             print(len(set(self.terminal_nodes)), len(self.terminal_nodes))
-            #print(f"Terminal nodes: {self.terminal_nodes}")
-            #print(f"Unique terminal nodes: {set(self.terminal_nodes)}")
-            print(f"Diference: {[node for node in self.terminal_nodes if self.terminal_nodes.count(node) > 1]}")
+            # print(f"Terminal nodes: {self.terminal_nodes}")
+            # print(f"Unique terminal nodes: {set(self.terminal_nodes)}")
+            print(
+                f"Diference: {[node for node in self.terminal_nodes if self.terminal_nodes.count(node) > 1]}"
+            )
             raise ValueError("terminal_nodes cannot contain duplicates")
 
         for node in self.terminal_nodes:
@@ -83,18 +78,22 @@ class Graph:
     def _validate_maximum_degrees(self):
         for degree in self.maximum_degrees:
             if degree < 0:
-                raise ValueError(f"maximum_degrees must be non-negative. degree: {degree}")
+                raise ValueError(
+                    f"maximum_degrees must be non-negative. degree: {degree}"
+                )
 
             if degree > self.n_nodes - 1:
                 raise ValueError(
                     f"maximum_degrees cannot exceed n_nodes - 1. degree: {degree}, n_nodes: {self.n_nodes}"
                 )
 
-
     @property
     def density(self) -> float:
-        return self.n_edges / (self.n_nodes * (self.n_nodes - 1) / 2) if self.n_nodes > 1 else 0
-
+        return (
+            self.n_edges / (self.n_nodes * (self.n_nodes - 1) / 2)
+            if self.n_nodes > 1
+            else 0
+        )
 
     @property
     def degrees(self) -> list[int]:

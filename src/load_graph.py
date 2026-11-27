@@ -49,7 +49,6 @@ def load_graph_from_file(file_path: Path) -> Graph:
                     description = " ".join(line.split()[1:])
 
             case "Graph":
-
                 if line.startswith("Nodes"):
                     n_nodes = int(line.split()[1])
 
