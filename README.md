@@ -21,6 +21,53 @@ Para instalar ambos:
 Los solvers son opcionales: cargar grafos o configuración no requiere sus extras.
 Resolver requiere una licencia válida para el tamaño del modelo.
 
+## Interfaz común por consola
+
+Desde la raíz del repositorio, con una instancia STP existente:
+
+    uv run --extra gurobi python -m src.main solve "data/mi_instancia.stp" --solver gurobi
+    uv run --extra cplex python -m src.main solve "data/mi_instancia.stp" --solver cplex
+
+Se utiliza configs/default.toml del proyecto si no se indica otro archivo.
+Para elegir configuración y destino JSON:
+
+    uv run --extra cplex python -m src.main solve "data/mi_instancia.stp" --solver cplex --config "configs/default.toml" --output "results/mi_resultado.json"
+
+La consola muestra estado, disponibilidad de solución, objetivo, cota, gap en
+porcentaje, tiempos y ruta del log. Los valores ausentes se muestran como N/D.
+La salida JSON reutiliza SolveResult.save_json, incluyendo las aristas.
+Sin --output se genera un nombre único en results/ del proyecto. Una ruta
+explícita actualiza ese archivo mediante el guardado atómico existente;
+no puede coincidir con la instancia ni con el TOML.
+
+Las rutas explícitas de instancia, TOML y salida son relativas al directorio
+actual. Las rutas internas del TOML conservan su resolución respecto del TOML.
+Los errores de lectura también se guardan como resultados. Si falla el guardado,
+el resultado sigue visible en consola y el comando informa el error.
+
+Códigos de salida: 0 para una resolución completada, incluso infactible o
+detenida por un límite; 1 para errores de entrada, solver o guardado; 2 para
+argumentos inválidos; 130 para interrupción del usuario. El estado matemático
+concreto se conserva en el JSON.
+
+Ayuda y estadísticas existentes:
+
+    uv run python -m src.main --help
+    uv run python -m src.main solve --help
+    uv run python -m src.main stats
+
+Para integrar una resolución desde otro módulo sin depender de la consola:
+
+    from src.runner import solve_instance
+
+    result = solve_instance(
+        Path("data/mi_instancia.stp"), "cplex", Path("configs/default.toml")
+    )
+
+solve_instance devuelve SolveResult y carga únicamente el solver elegido.
+La personalización de restricciones sigue disponible mediante las APIs
+de cada integración descritas más abajo.
+
 ## Resolver una instancia STP existente con Gurobi
 
 Ejecutar desde la raíz del repositorio, reemplazando la ruta del archivo:
