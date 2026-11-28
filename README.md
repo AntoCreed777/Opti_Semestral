@@ -45,7 +45,7 @@ Los errores recuperables devuelven status="error", con mensaje y traceback
 en el log cuando se puede escribir. Una interrupción explícita del usuario
 se propaga.
 
-## Resultados de Gurobi
+## Resultados compartidos
 
 SolveResult conserva estado normalizado y código original, objetivo, mejor
 cota, gap relativo, aristas, tiempos y ruta del log. mip_gap_percent convierte
@@ -57,7 +57,9 @@ Los estados principales son optimal, infeasible, infeasible_or_unbounded,
 unbounded, time_limit e interrupted. Otras terminaciones se identifican como
 stopped y conservan su código original en native_status.
 build_time_seconds incluye preparación y restricciones adicionales;
-solve_time_seconds corresponde al Runtime informado por Gurobi.
+solve_time_seconds corresponde al Runtime informado por Gurobi o al tiempo
+de SolveDetails informado por CPLEX. El gap se conserva como lo reporta cada
+solver; no se recalcula con una fórmula común.
 
 save_json crea un temporal en el directorio de destino y solo reemplaza el
 archivo tras escribirlo completo. Si se reutiliza la misma ruta, se actualiza
@@ -90,7 +92,7 @@ solve_model, usados con with; ambos admiten customize. build_model construye
 sin resolver y solve_model también optimiza. Estas interfaces propagan sus
 errores y liberan los recursos al salir del bloque.
 
-## Construir y resolver con CPLEX
+## Resolver una instancia STP existente con CPLEX
 
 Utiliza el mismo TOML: aplica tiempo límite, gap relativo, hilos, semilla,
 raíz y directorio de logs. Ejemplo con una instancia STP existente:
@@ -98,23 +100,45 @@ raíz y directorio de logs. Ejemplo con una instancia STP existente:
     from pathlib import Path
     from src.config import load_config
     from src.load_graph import load_graph_from_file
-    from src.solvers.cplex import solve_model
+    from src.solvers.cplex import solve
 
     config = load_config(Path("configs/default.toml"))
     graph = load_graph_from_file(Path("data/mi_instancia.stp"))
-    with solve_model(graph, config) as model:
-        print("Estado CPLEX:", model.solve_details.status)
-        if model.solution is not None:
-            print("Objetivo:", model.solution.objective_value)
+    result = solve(graph, config)
+    print("Estado:", result.status)
+    if result.has_solution:
+        print("Objetivo:", result.objective)
+        print("Aristas:", result.selected_edges)
+    result.save_json(Path("results/solucion_cplex.json"))
 
-build_model(graph, config) construye sin resolver. Ambas funciones entregan
-un modelo DOcplex únicamente dentro del bloque with y liberan sus recursos
-al salir, incluso ante excepciones. Cada llamada crea un log independiente.
-Los errores de instalación, licencia o resolución se propagan al llamador.
+El resultado usa el mismo SolveResult y guardado JSON que Gurobi y permanece
+disponible después de cerrar el modelo. La cota y el gap de CPLEX quedan en
+None cuando SolveDetails no los proporciona, por ejemplo en un modelo LP
+sin variables binarias. Se conserva el código nativo en native_status.
+Los fallos recuperables producen status="error" y un traceback en el log
+cuando es posible; una interrupción explícita del usuario se propaga.
 
-La adaptación CPLEX a SolveResult y su API de extensiones quedan para
-un próximo conjunto. La formulación base conserva costos negativos y permite
-que varios commodities compartan una arista seleccionada.
+## Agregar restricciones a una resolución de CPLEX
+
+customize recibe un CplexContext con model, x, f, data y log_file, después de
+construir la base y antes de optimizar. Usa las mismas claves de aristas y
+flujos que Gurobi, con expresiones nativas de DOcplex. Por ejemplo, si existe
+la arista entre los nodos 1 y 2:
+
+    from src.model_data import canonical_edge
+    from src.solvers.cplex import CplexContext, solve
+
+    def forbid_edge(context: CplexContext) -> None:
+        edge = canonical_edge(1, 2)
+        context.model.add_constraint(context.x[edge] == 0, ctname="forbidden_edge")
+
+    result = solve(graph, config, customize=forbid_edge)
+
+Cada llamada crea un modelo independiente. Las modificaciones no afectan
+resoluciones posteriores ni cambian la formulación base.
+build_model y solve_model siguen disponibles con with y admiten customize.
+Estas interfaces nativas propagan sus errores; al salir liberan el modelo
+DOcplex y su log, incluso ante excepciones.
 
 ## Verificación local
 
