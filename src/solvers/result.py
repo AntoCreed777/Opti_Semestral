@@ -1,5 +1,7 @@
 """Resultado reutilizable después de cerrar los recursos nativos del solver."""
 
+from __future__ import annotations
+
 import json
 import os
 from dataclasses import asdict, dataclass
@@ -9,7 +11,7 @@ from typing import Literal
 
 from src.model_data import Edge
 
-type SolveStatus = Literal[
+SolveStatus = Literal[
     "optimal",
     "infeasible",
     "infeasible_or_unbounded",

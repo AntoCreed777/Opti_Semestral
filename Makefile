@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help format lint typecheck test check run
+.PHONY: help format lint typecheck test check run experiments
 
 help: ## Muestra esta ayuda
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | \
@@ -21,3 +21,6 @@ check: format lint typecheck test ## Corre todo: format, lint, typecheck y tests
 
 run: ## Ejecuta la aplicación
 	uv run python -m src.main
+
+experiments: ## Corre los experimentos: make experiments INSTANCES="a.stp b.stp c.stp"
+	uv run --extra gurobi --extra cplex python scripts/run_experiments.py $(INSTANCES)

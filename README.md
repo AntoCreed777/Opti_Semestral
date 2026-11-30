@@ -6,7 +6,7 @@ Las integraciones Gurobi y CPLEX permiten construir y resolver la formulación d
 
 ## Instalación
 
-Requiere Python 3.14 o superior y uv. Desde la raíz del repositorio:
+Requiere Python 3.9 a 3.12 (CPLEX 22.1.2.0 no tiene paquetes para 3.13 o superior) y uv. Desde la raíz del repositorio:
 
     uv sync --extra gurobi
 
@@ -67,6 +67,24 @@ Para integrar una resolución desde otro módulo sin depender de la consola:
 solve_instance devuelve SolveResult y carga únicamente el solver elegido.
 La personalización de restricciones sigue disponible mediante las APIs
 de cada integración descritas más abajo.
+
+## Experimentos
+
+scripts/run_experiments.py resuelve cada instancia con cada solver y reúne los
+resultados. Con las 3 instancias (archivos .stp distintos):
+
+    uv run --extra gurobi --extra cplex python scripts/run_experiments.py \
+        data/instancia_1.stp data/instancia_2.stp data/instancia_3.stp
+
+Sin rutas usa DEFAULT_INSTANCES, que se edita al inicio del script. Equivale a
+make experiments INSTANCES="data/instancia_1.stp data/instancia_2.stp data/instancia_3.stp".
+Opciones: --solvers gurobi (o cplex) para usar uno solo, --config con otro TOML
+y --output-dir para elegir la carpeta; por defecto results/experimentos_<fecha>/.
+
+Cada corrida guarda <instancia>_<solver>.json y al final se escribe summary.csv
+con estado, objetivo, cota, gap en porcentaje y tiempos. Una corrida con error
+no detiene a las demás. Salida 0 si todas terminaron, 1 si alguna tuvo error o
+no se pudo guardar, 2 para argumentos inválidos y 130 si se interrumpe.
 
 ## Resolver una instancia STP existente con Gurobi
 

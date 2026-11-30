@@ -1,9 +1,14 @@
 """Validación del TOML y de sus rutas sin importar SDK comerciales."""
 
+import sys
 import tempfile
-import tomllib
 import unittest
 from pathlib import Path
+
+if sys.version_info >= (3, 11):
+    import tomllib
+else:
+    import tomli as tomllib
 
 from src.config import SolveConfig, load_config
 

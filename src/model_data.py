@@ -1,10 +1,12 @@
 """Preparación compartida de los datos del modelo multicommodity."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 
 from src.graph import Graph
 
-type Edge = tuple[int, int]
+Edge = tuple[int, int]
 
 
 def canonical_edge(u: int, v: int) -> Edge:
@@ -71,7 +73,7 @@ def prepare_model_data(graph: Graph, root: int | None = None) -> ModelData:
         root=root,
         commodities=tuple(sorted(t for t in graph.terminal_nodes if t != root)),
         costs=costs,
-        maximum_degrees=dict(zip(nodes, graph.maximum_degrees, strict=True)),
+        maximum_degrees=dict(zip(nodes, graph.maximum_degrees)),
         incoming={node: tuple(items) for node, items in incoming.items()},
         outgoing={node: tuple(items) for node, items in outgoing.items()},
         incident_edges={node: tuple(items) for node, items in incident.items()},

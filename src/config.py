@@ -1,9 +1,16 @@
 """Configuración común de una resolución, sin dependencias de los solvers."""
 
+from __future__ import annotations
+
 import math
-import tomllib
+import sys
 from dataclasses import dataclass, fields
 from pathlib import Path
+
+if sys.version_info >= (3, 11):
+    import tomllib
+else:
+    import tomli as tomllib
 
 
 @dataclass(frozen=True)

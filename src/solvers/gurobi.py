@@ -32,7 +32,7 @@ class GurobiContext:
     log_file: Path
 
 
-type ModelExtension = Callable[[GurobiContext], None]
+ModelExtension = Callable[[GurobiContext], None]
 
 
 @contextmanager
@@ -141,7 +141,7 @@ def _metric(model: gp.Model, name: str) -> float | None:
 
     try:
         value = float(model.getAttr(name))
-    except AttributeError, gp.GurobiError:
+    except (AttributeError, gp.GurobiError):
         return None
     return value if math.isfinite(value) and abs(value) < gp.GRB.INFINITY else None
 

@@ -10,7 +10,7 @@ from src.solvers.result import SolveResult
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = PROJECT_ROOT / "configs" / "default.toml"
 SOLVER_NAMES = ("gurobi", "cplex")
-type SolverName = Literal["gurobi", "cplex"]
+SolverName = Literal["gurobi", "cplex"]
 
 
 def solve_instance(

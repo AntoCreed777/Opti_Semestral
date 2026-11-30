@@ -41,36 +41,34 @@ def load_graph_from_file(file_path: Path) -> Graph:
             context = None
             continue
 
-        match context:
-            case "Comment":
-                if line.startswith("Name"):
-                    name = " ".join(line.split()[1:])
+        if context == "Comment":
+            if line.startswith("Name"):
+                name = " ".join(line.split()[1:])
 
-                elif line.startswith("Remark"):
-                    description = " ".join(line.split()[1:])
+            elif line.startswith("Remark"):
+                description = " ".join(line.split()[1:])
 
-            case "Graph":
-                if line.startswith("Nodes"):
-                    n_nodes = int(line.split()[1])
+        elif context == "Graph":
+            if line.startswith("Nodes"):
+                n_nodes = int(line.split()[1])
 
-                elif line.startswith("Edges"):
-                    n_edges = int(line.split()[1])
+            elif line.startswith("Edges"):
+                n_edges = int(line.split()[1])
 
-                elif line.startswith("E"):
-                    parts = line.split()
-                    u, v, weight = int(parts[1]), int(parts[2]), int(parts[3])
-                    edges.append((u, v, weight))
+            elif line.startswith("E"):
+                parts = line.split()
+                u, v, weight = int(parts[1]), int(parts[2]), int(parts[3])
+                edges.append((u, v, weight))
 
-            case "Terminals":
-                if line.startswith("Terminals"):
-                    n_terminals = int(line.split()[1])
+        elif context == "Terminals":
+            if line.startswith("Terminals"):
+                n_terminals = int(line.split()[1])
 
-                elif line.startswith("T"):
-                    terminal_nodes.append(int(line.split()[1]))
+            elif line.startswith("T"):
+                terminal_nodes.append(int(line.split()[1]))
 
-            case "MaximumDegrees":
-                if line.startswith("MD"):
-                    maximum_degrees.append(int(line.split()[1]))
+        elif context == "MaximumDegrees" and line.startswith("MD"):
+            maximum_degrees.append(int(line.split()[1]))
 
     return Graph(
         name=name,

@@ -34,7 +34,7 @@ class CplexContext:
     log_file: Path
 
 
-type ModelExtension = Callable[[CplexContext], None]
+ModelExtension = Callable[[CplexContext], None]
 
 
 @contextmanager

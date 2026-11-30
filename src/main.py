@@ -1,5 +1,7 @@
 """Interfaz de consola para resolver instancias y consultar estadísticas."""
 
+from __future__ import annotations
+
 import argparse
 import pprint
 import sys
