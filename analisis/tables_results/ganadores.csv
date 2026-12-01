@@ -1,0 +1,10 @@
+instance,variant,best_solver,best_objective,best_gap
+TF101057,t1,Ninguno,,
+TF101057,t3,gurobi,2756.0,21.91582002902758
+TF101057,tvar_normal,gurobi,2714.0,22.807663964627857
+TF101202,t1,Ninguno,,
+TF101202,t3,Ninguno,,
+TF101202,tvar_normal,cplex,297317.0,99.99999999999996
+TF105419,t1,gurobi,18984.0,25.06321112515803
+TF105419,t3,gurobi,18770.0,31.177410761854023
+TF105419,tvar_normal,gurobi,18593.0,29.161512397138704

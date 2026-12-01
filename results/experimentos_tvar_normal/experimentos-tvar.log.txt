@@ -1,0 +1,27 @@
+Configuración: /home/optimizacion-2026/grupo06/proyecto/Opti_Semestral/Opti_Semestral/configs/default.toml
+Salida: /home/optimizacion-2026/grupo06/proyecto/Opti_Semestral/Opti_Semestral/results/experimentos_20261201_004159
+3 instancias x 2 solvers = 6 corridas
+
+[1/6] TF101202-t1_deg_seed42.stp con gurobi...
+  estado=time_limit objetivo=674020.00 gap=92.6038% tiempo=3657.47s
+[2/6] TF101202-t1_deg_seed42.stp con cplex...
+  estado=time_limit objetivo=297317.00 gap=100.0000% tiempo=3713.71s
+[3/6] TF101057-t1_deg_seed42.stp con gurobi...
+  estado=time_limit objetivo=2714.00 gap=22.8077% tiempo=3602.57s
+[4/6] TF101057-t1_deg_seed42.stp con cplex...
+  estado=time_limit objetivo=3085.00 gap=36.2867% tiempo=3603.84s
+[5/6] TF105419-t1_deg_seed42.stp con gurobi...
+  estado=time_limit objetivo=18593.00 gap=29.1615% tiempo=3600.87s
+[6/6] TF105419-t1_deg_seed42.stp con cplex...
+  estado=time_limit objetivo=20107.00 gap=36.7484% tiempo=3602.54s
+
+Resumen:
+Instancia                   Solver  Estado      Objetivo   Cota      Gap (%)   Resol. (s)  Total (s)
+TF101202-t1_deg_seed42.stp  gurobi  time_limit  674020.00  49852.00  92.6038   3601.34     3657.47  
+TF101202-t1_deg_seed42.stp  cplex   time_limit  297317.00  0.00      100.0000  3603.57     3713.71  
+TF101057-t1_deg_seed42.stp  gurobi  time_limit  2714.00    2095.00   22.8077   3600.02     3602.57  
+TF101057-t1_deg_seed42.stp  cplex   time_limit  3085.00    1965.56   36.2867   3600.06     3603.84  
+TF105419-t1_deg_seed42.stp  gurobi  time_limit  18593.00   13171.00  29.1615   3600.01     3600.87  
+TF105419-t1_deg_seed42.stp  cplex   time_limit  20107.00   12718.00  36.7484   3600.05     3602.54  
+
+Resumen CSV: /home/optimizacion-2026/grupo06/proyecto/Opti_Semestral/Opti_Semestral/results/experimentos_20261201_004159/summary.csv

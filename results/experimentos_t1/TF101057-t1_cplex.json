@@ -1,0 +1,15 @@
+{
+  "solver": "cplex",
+  "status": "time_limit",
+  "native_status": 108,
+  "objective": null,
+  "best_bound": 2410.7375,
+  "mip_gap": null,
+  "selected_edges": null,
+  "build_time_seconds": 3.2692912849597633,
+  "solve_time_seconds": 3600.0266251564026,
+  "log_file": "/home/optimizacion-2026/grupo06/proyecto/Opti_Semestral/Opti_Semestral/logs/cplex_0b1a945589184e158f65067faa0c50f7.log",
+  "message": "time limit exceeded, no integer solution",
+  "has_solution": false,
+  "mip_gap_percent": null
+}

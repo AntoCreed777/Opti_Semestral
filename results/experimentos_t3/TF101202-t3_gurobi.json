@@ -1,0 +1,15 @@
+{
+  "solver": "gurobi",
+  "status": "time_limit",
+  "native_status": 9,
+  "objective": null,
+  "best_bound": 49852.0,
+  "mip_gap": null,
+  "selected_edges": null,
+  "build_time_seconds": 37.57656839303672,
+  "solve_time_seconds": 3600.194085121155,
+  "log_file": "/home/optimizacion-2026/grupo06/proyecto/Opti_Semestral/Opti_Semestral/logs/gurobi_75240180d5634a65919bdc21e3545002.log",
+  "message": null,
+  "has_solution": false,
+  "mip_gap_percent": null
+}

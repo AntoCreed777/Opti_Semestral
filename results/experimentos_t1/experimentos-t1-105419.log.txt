@@ -1,0 +1,15 @@
+Configuración: /home/optimizacion-2026/grupo06/proyecto/Opti_Semestral/Opti_Semestral/configs/default.toml
+Salida: /home/optimizacion-2026/grupo06/proyecto/Opti_Semestral/Opti_Semestral/results/experimentos_20261201_002823
+1 instancias x 2 solvers = 2 corridas
+
+[1/2] TF105419-t1.stp con gurobi...
+  estado=time_limit objetivo=18984.00 gap=25.0632% tiempo=3601.47s
+[2/2] TF105419-t1.stp con cplex...
+  estado=time_limit objetivo=38336.00 gap=63.5858% tiempo=3603.36s
+
+Resumen:
+Instancia        Solver  Estado      Objetivo  Cota      Gap (%)  Resol. (s)  Total (s)
+TF105419-t1.stp  gurobi  time_limit  18984.00  14226.00  25.0632  3600.02     3601.47  
+TF105419-t1.stp  cplex   time_limit  38336.00  13959.75  63.5858  3600.11     3603.36  
+
+Resumen CSV: /home/optimizacion-2026/grupo06/proyecto/Opti_Semestral/Opti_Semestral/results/experimentos_20261201_002823/summary.csv
